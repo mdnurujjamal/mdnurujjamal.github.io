@@ -123,11 +123,24 @@
     background:radial-gradient(circle at 32% 28%, #2ea36a, var(--green-800) 68%);
     border:3px solid var(--gold);
     display:flex;align-items:center;justify-content:center;
-    color:#fff;font-size:44px;font-weight:700;
+    color:#fff;font-weight:700;
     box-shadow:0 10px 24px rgba(7,39,28,.28);
     position:relative;
     animation:logoFloat 3s ease-in-out infinite;
   }
+  /* stacked N + AI logo mark */
+  .logo-stack{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    line-height:1;text-align:center;
+  }
+  .logo-stack .ln{
+    color:#fff;font-weight:700;letter-spacing:.22em;margin-right:-.22em;
+  }
+  .logo-stack .lai{
+    color:var(--gold-light);font-weight:700;letter-spacing:.06em;margin-right:-.06em;
+  }
+  .launcher-logo .ln{font-size:19px}
+  .launcher-logo .lai{font-size:40px;margin-top:3px}
   .launcher-logo svg{
     position:absolute;right:-4px;bottom:-4px;
     width:34px;height:34px;
@@ -208,9 +221,11 @@
     background:radial-gradient(circle at 32% 28%, #2ea36a, var(--green-800) 68%);
     border:2px solid var(--gold);
     display:flex;align-items:center;justify-content:center;
-    font-weight:700;font-size:22px;color:#fff;
+    font-weight:700;color:#fff;
     box-shadow:0 4px 12px rgba(0,0,0,.28);
   }
+  .avatar .ln{font-size:10px}
+  .avatar .lai{font-size:19px;margin-top:2px}
   .head-text{flex:1;min-width:0}
   .head-name{font-size:20px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .head-name .badge{
@@ -264,9 +279,9 @@
   .row.user{justify-content:flex-end}
   .mini-avatar{
     width:30px;height:30px;flex:0 0 30px;border-radius:50%;
-    background:var(--green-800);color:#fff;
+    background:var(--green-800);color:var(--gold-light);
     display:flex;align-items:center;justify-content:center;
-    font-size:14px;font-weight:700;border:1.5px solid var(--gold);
+    font-size:11px;font-weight:700;letter-spacing:.04em;border:1.5px solid var(--gold);
   }
   .bubble-wrap{max-width:82%;display:flex;flex-direction:column}
   .row.user .bubble-wrap{align-items:flex-end}
@@ -437,7 +452,9 @@
   @keyframes fabBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   @keyframes fabRing{0%{transform:scale(.88);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{transform:scale(1.18);opacity:0}}
   .chat-fab:active{transform:scale(.94)}
-  .chat-fab .fab-n{font-size:29px;font-weight:700;line-height:1;margin-top:-4px}
+  .chat-fab .fab-n{font-weight:700;line-height:1;margin-top:-3px}
+  .chat-fab .fab-n .ln{font-size:13px}
+  .chat-fab .fab-n .lai{font-size:27px;margin-top:2px}
   .chat-fab .fab-chat-icon{
     position:absolute;right:-3px;bottom:-3px;
     width:27px;height:27px;border-radius:50%;
@@ -523,7 +540,8 @@
   </div>
 
   <div class="launcher">
-    <div class="launcher-logo" aria-hidden="true">N
+    <div class="launcher-logo" aria-hidden="true">
+      <span class="logo-stack"><span class="ln">N</span><span class="lai">AI</span></span>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
     </div>
     <h2>Nurujjamal AI-এর সাথে কথা বলুন</h2>
@@ -539,7 +557,7 @@
     <!-- Header -->
     <div class="chat-head">
       <div class="head-row">
-        <div class="avatar" aria-hidden="true">N</div>
+        <div class="avatar" aria-hidden="true"><span class="logo-stack"><span class="ln">N</span><span class="lai">AI</span></span></div>
         <div class="head-text">
           <div class="head-name">Nurujjamal AI <span class="badge">চ্যাটবট</span></div>
           <div class="status"><span class="dot" aria-hidden="true"></span> অনলাইন আছি — এখনই উত্তর দেব</div>
@@ -624,7 +642,7 @@
 <span class="fab-label" id="fabLabel" aria-hidden="true">Nurujjamal AI</span>
 <button class="chat-fab" id="chatFab" type="button" aria-label="Nurujjamal AI চ্যাট খুলুন" aria-controls="chatPanel" aria-expanded="false" title="Nurujjamal AI চ্যাট">
   <span class="fab-badge" aria-hidden="true">১</span>
-  <span class="fab-n" aria-hidden="true">N</span>
+  <span class="fab-n logo-stack" aria-hidden="true"><span class="ln">N</span><span class="lai">AI</span></span>
   <span class="fab-chat-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
   </span>
@@ -745,7 +763,7 @@
     var row = document.createElement("div");
     row.className = "row " + side;
     var inner = "";
-    if (side === "bot") inner += '<div class="mini-avatar" aria-hidden="true">N</div>';
+    if (side === "bot") inner += '<div class="mini-avatar" aria-hidden="true">AI</div>';
     inner += '<div class="bubble-wrap"><div class="bubble ' + side + '">' + html + '</div><div class="time">' + nowTime() + '</div></div>';
     row.innerHTML = inner;
     messagesEl.appendChild(row);
@@ -761,7 +779,7 @@
     busy = true;
     var typingRow = document.createElement("div");
     typingRow.className = "row bot";
-    typingRow.innerHTML = '<div class="mini-avatar" aria-hidden="true">N</div><div class="bubble-wrap"><div class="bubble bot typing"><span></span><span></span><span></span></div></div>';
+    typingRow.innerHTML = '<div class="mini-avatar" aria-hidden="true">AI</div><div class="bubble-wrap"><div class="bubble bot typing"><span></span><span></span><span></span></div></div>';
     messagesEl.appendChild(typingRow);
     scrollDown();
 
