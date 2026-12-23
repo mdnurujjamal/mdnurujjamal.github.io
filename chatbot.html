@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Nurujjamal AI — ওয়েবসাইট চ্যাটবট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-950:#07271c;
+    --green-900:#0b3d2a;
+    --green-800:#0f5132;
+    --green-700:#14663f;
+    --green-600:#178a52;
+    --green-100:#dff2e6;
+    --green-50:#eef7f1;
+    --gold:#c9a227;
+    --gold-light:#f3d97a;
+    --gold-dark:#9a7b14;
+    --bg:#e9f2ec;
+    --bg-pattern:#dcebe1;
+    --card:#ffffff;
+    --card-2:#f6faf7;
+    --text:#13261d;
+    --text-soft:#4a5f54;
+    --border:#d3e4d9;
+    --bot-bubble:#ffffff;
+    --bot-border:#dce9df;
+    --user-bubble:#0f5132;
+    --user-text:#ffffff;
+    --shadow:0 18px 50px rgba(7,39,28,.18), 0 4px 14px rgba(7,39,28,.10);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#071a12;
+      --bg-pattern:#0a2418;
+      --card:#0e2a1e;
+      --card-2:#0c2419;
+      --text:#eaf5ee;
+      --text-soft:#a9c2b2;
+      --border:#1e4231;
+      --bot-bubble:#143626;
+      --bot-border:#1e4a33;
+      --user-bubble:#1d7a4b;
+      --green-100:#143626;
+      --green-50:#0c2419;
+      --shadow:0 18px 50px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -5%, rgba(201,162,39,.14), transparent 60%),
+      radial-gradient(800px 500px at 95% 0%, rgba(23,138,82,.16), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button,[role="button"],input{min-height:44px}
+  a{color:var(--green-700)}
+  @media (prefers-color-scheme: dark){ a{color:#7ed6a5} }
+
+  .page{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:18px 14px 22px;
+    gap:14px;
+  }
+
+  /* ---------- top intro strip ---------- */
+  .intro{
+    width:100%;
+    max-width:640px;
+    text-align:center;
+    padding:6px 8px 0;
+  }
+  .intro .ornament{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    color:var(--gold-dark);
+    font-size:13px;letter-spacing:.14em;font-weight:600;
+  }
+  @media (prefers-color-scheme: dark){ .intro .ornament{color:var(--gold-light)} }
+  .intro .ornament::before,.intro .ornament::after{
+    content:"";height:1px;width:52px;
+    background:linear-gradient(90deg,transparent,var(--gold));
+  }
+  .intro .ornament::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .intro h1{
+    margin:8px 0 4px;
+    font-size:clamp(26px,6vw,36px);
+    line-height:1.2;
+    font-weight:700;
+    color:var(--green-900);
+  }
+  @media (prefers-color-scheme: dark){ .intro h1{color:#eaf5ee} }
+  .intro h1 .ai{color:var(--gold-dark)}
+  @media (prefers-color-scheme: dark){ .intro h1 .ai{color:var(--gold-light)} }
+  .intro p{margin:0;color:var(--text-soft);font-size:16px;line-height:1.6}
+
+  /* ---------- launcher (page entry, chat closed state) ---------- */
+  .launcher{
+    width:100%;
+    max-width:640px;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px 20px 22px;
+    text-align:center;
+  }
+  .launcher-logo{
+    width:96px;height:96px;margin:0 auto 14px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #2ea36a, var(--green-800) 68%);
+    border:3px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:44px;font-weight:700;
+    box-shadow:0 10px 24px rgba(7,39,28,.28);
+    position:relative;
+    animation:logoFloat 3s ease-in-out infinite;
+  }
+  .launcher-logo svg{
+    position:absolute;right:-4px;bottom:-4px;
+    width:34px;height:34px;
+    background:var(--gold);color:#231a02;
+    border-radius:50%;padding:7px;
+    border:2px solid var(--card);
+  }
+  @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .launcher h2{margin:0 0 6px;font-size:22px;line-height:1.3;color:var(--green-900)}
+  @media (prefers-color-scheme: dark){ .launcher h2{color:#eaf5ee} }
+  .launcher p{margin:0 auto 16px;max-width:440px;color:var(--text-soft);font-size:15.5px;line-height:1.65}
+  .open-chat-btn{
+    display:inline-flex;align-items:center;gap:9px;
+    min-height:50px;padding:12px 24px;border:none;border-radius:999px;
+    background:linear-gradient(150deg,var(--green-600),var(--green-800));
+    color:#fff;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 16px rgba(15,81,50,.30);
+  }
+  .open-chat-btn:active{transform:scale(.97)}
+  .open-chat-btn svg{width:20px;height:20px;flex:0 0 20px}
+  .launcher .hint{margin:13px 0 0;font-size:13.5px;color:var(--text-soft)}
+  .launcher .hint strong{color:var(--green-700)}
+  @media (prefers-color-scheme: dark){ .launcher .hint strong{color:#7ed6a5} }
+
+  /* ---------- chat panel (opens from the floating logo) ---------- */
+  .chat{
+    position:fixed;
+    right:16px;
+    bottom:calc(102px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width:min(420px, calc(100vw - 24px));
+    height:min(680px, calc(100dvh - 128px));
+    z-index:1100;
+    display:flex;
+    flex-direction:column;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    min-height:0;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translateY(18px) scale(.96);
+    transform-origin:bottom right;
+    transition:opacity .25s ease, transform .25s ease, visibility .25s;
+  }
+  .chat.is-open{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:translateY(0) scale(1);
+  }
+
+  .chat-head{
+    position:relative;
+    background:
+      linear-gradient(135deg, var(--green-950) 0%, var(--green-900) 45%, var(--green-800) 100%);
+    color:#fff;
+    padding:16px 16px 14px;
+    overflow:hidden;
+  }
+  .chat-head::before{
+    content:"";
+    position:absolute;inset:0;
+    opacity:.10;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.4'%3E%3Cpath d='M36 6 L44 28 L66 36 L44 44 L36 66 L28 44 L6 36 L28 28 Z'/%3E%3Ccircle cx='36' cy='36' r='7'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:72px 72px;
+    pointer-events:none;
+  }
+  .chat-head::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .head-row{position:relative;display:flex;align-items:center;gap:12px;z-index:1}
+  .avatar{
+    width:52px;height:52px;flex:0 0 52px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #2ea36a, var(--green-800) 68%);
+    border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:22px;color:#fff;
+    box-shadow:0 4px 12px rgba(0,0,0,.28);
+  }
+  .head-text{flex:1;min-width:0}
+  .head-name{font-size:20px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .head-name .badge{
+    font-size:11.5px;font-weight:600;letter-spacing:.02em;
+    background:var(--gold);color:#231a02;
+    padding:2px 9px;border-radius:999px;line-height:1.5;
+  }
+  .status{display:flex;align-items:center;gap:7px;font-size:14px;color:#cdeeda;margin-top:2px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#4ade80;flex:0 0 9px;box-shadow:0 0 0 3px rgba(74,222,128,.22);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.35)}70%{box-shadow:0 0 0 6px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  @media (prefers-reduced-motion: reduce){ .dot{animation:none} }
+  .restart{
+    flex:0 0 auto;
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.10);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .restart:hover{background:rgba(255,255,255,.2)}
+  .restart svg{width:20px;height:20px}
+
+  .head-sub{
+    position:relative;z-index:1;
+    margin-top:12px;
+    background:rgba(255,255,255,.09);
+    border:1px solid rgba(255,255,255,.16);
+    border-radius:14px;
+    padding:9px 12px;
+    font-size:14.5px;line-height:1.55;color:#e6f4ec;
+  }
+
+  /* ---------- messages ---------- */
+  .messages{
+    flex:1;
+    overflow-y:auto;
+    padding:18px 14px 10px;
+    background:
+      linear-gradient(var(--card-2), var(--card-2));
+    display:flex;flex-direction:column;gap:12px;
+    scroll-behavior:smooth;
+  }
+  .day-chip{
+    align-self:center;
+    font-size:12.5px;color:var(--text-soft);
+    background:var(--green-100);
+    border:1px solid var(--border);
+    padding:3px 12px;border-radius:999px;
+  }
+  .row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+  .row.user{justify-content:flex-end}
+  .mini-avatar{
+    width:30px;height:30px;flex:0 0 30px;border-radius:50%;
+    background:var(--green-800);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;border:1.5px solid var(--gold);
+  }
+  .bubble-wrap{max-width:82%;display:flex;flex-direction:column}
+  .row.user .bubble-wrap{align-items:flex-end}
+  .bubble{
+    padding:11px 14px;
+    font-size:16px;line-height:1.65;
+    border-radius:18px;
+    word-break:break-word;
+    white-space:pre-wrap;
+  }
+  .bubble.bot{
+    background:var(--bot-bubble);
+    border:1px solid var(--bot-border);
+    border-bottom-left-radius:6px;
+    color:var(--text);
+    box-shadow:0 2px 6px rgba(7,39,28,.05);
+  }
+  .bubble.user{
+    background:linear-gradient(150deg,var(--green-700),var(--user-bubble));
+    color:var(--user-text);
+    border-bottom-right-radius:6px;
+    box-shadow:0 3px 8px rgba(15,81,50,.22);
+  }
+  .bubble a{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+  .bubble.bot a{color:var(--green-700)}
+  @media (prefers-color-scheme: dark){ .bubble.bot a{color:#7ed6a5} }
+  .bubble.user a{color:#ffe98a}
+  .bubble ul{margin:6px 0 2px;padding-left:20px}
+  .bubble li{margin:2px 0}
+  .time{font-size:11.5px;color:var(--text-soft);margin-top:4px;padding:0 4px}
+
+  .chat-link-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    margin-top:9px;
+    padding:9px 14px;min-height:42px;
+    border-radius:999px;
+    font-size:15px;font-weight:600;
+    text-decoration:none !important;
+    border:1px solid transparent;
+  }
+  .chat-link-btn.wa{background:#1faa55;color:#fff !important}
+  .chat-link-btn.wa:hover{background:#178a44}
+  .chat-link-btn.fb{background:#1877f2;color:#fff !important}
+  .chat-link-btn.fb:hover{background:#0f65d6}
+  .chat-link-btn svg{width:18px;height:18px;flex:0 0 18px}
+
+  /* typing */
+  .typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
+  .typing span{width:8px;height:8px;border-radius:50%;background:#8fb8a2;animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.18s}
+  .typing span:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  @media (prefers-reduced-motion: reduce){ .typing span{animation:none;opacity:.6} }
+
+  /* ---------- quick replies ---------- */
+  .quick{
+    padding:10px 12px 4px;
+    background:var(--card);
+    border-top:1px solid var(--border);
+  }
+  .quick-label{font-size:13px;color:var(--text-soft);margin:0 2px 8px;font-weight:600}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:8px}
+  .qbtn{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 15px;min-height:42px;
+    border-radius:999px;
+    border:1.5px solid var(--green-700);
+    background:var(--green-50);
+    color:var(--green-800);
+    font-family:inherit;font-size:15px;font-weight:600;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, transform .15s ease;
+  }
+  @media (prefers-color-scheme: dark){ .qbtn{color:#a9e6c3} }
+  .qbtn:hover{background:var(--green-800);color:#fff}
+  .qbtn:active{transform:scale(.97)}
+  .qbtn svg{width:16px;height:16px;flex:0 0 16px}
+
+  /* ---------- input ---------- */
+  .composer{
+    display:flex;gap:9px;align-items:center;
+    padding:10px 12px 12px;
+    background:var(--card);
+  }
+  .composer input{
+    flex:1;min-width:0;
+    height:48px;
+    border:1.5px solid var(--border);
+    border-radius:999px;
+    padding:0 18px;
+    font-family:inherit;font-size:16px;
+    background:var(--card-2);
+    color:var(--text);
+    outline:none;
+  }
+  .composer input:focus{border-color:var(--green-600);background:var(--card)}
+  .composer input::placeholder{color:var(--text-soft)}
+  .send{
+    width:48px;height:48px;flex:0 0 48px;border-radius:50%;
+    border:none;cursor:pointer;
+    background:linear-gradient(150deg,var(--green-600),var(--green-800));
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 10px rgba(15,81,50,.3);
+    transition:transform .15s ease;
+  }
+  .send:active{transform:scale(.93)}
+  .send svg{width:21px;height:21px;margin-left:-2px}
+
+  /* ---------- footer ---------- */
+  .chat-foot{
+    text-align:center;
+    padding:10px 14px 13px;
+    border-top:1px dashed var(--border);
+    background:var(--card-2);
+    font-size:14.5px;color:var(--text-soft);
+  }
+  .chat-foot .gold{
+    color:var(--gold-dark);font-weight:700;
+    background:linear-gradient(transparent 62%, rgba(201,162,39,.30) 62%);
+    padding:0 3px;border-radius:2px;
+  }
+  @media (prefers-color-scheme: dark){ .chat-foot .gold{color:var(--gold-light)} }
+  .site-links{
+    display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:9px;
+  }
+  .site-links a{
+    display:inline-flex;align-items:center;gap:7px;
+    min-height:40px;padding:7px 14px;border-radius:999px;
+    font-size:14px;font-weight:600;text-decoration:none;
+    border:1px solid var(--border);background:var(--card);color:var(--text);
+  }
+  .site-links a svg{width:16px;height:16px}
+  .site-links a.wa{color:#128c4a}
+  .site-links a.fb{color:#1877f2}
+  @media (prefers-color-scheme: dark){
+    .site-links a.wa{color:#4ade80}.site-links a.fb{color:#6db3ff}
+  }
+
+  .page-note{
+    max-width:640px;text-align:center;
+    font-size:13.5px;color:var(--text-soft);line-height:1.6;margin:0;padding:0 10px;
+  }
+
+  /* ---------- floating chatbot logo ---------- */
+  .chat-fab{
+    position:fixed;
+    right:16px;
+    bottom:calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    z-index:1200;
+    width:68px;height:68px;min-height:68px;
+    border-radius:50%;
+    border:2.5px solid var(--gold);
+    background:radial-gradient(circle at 32% 28%, #2ea36a, var(--green-800) 68%);
+    color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    box-shadow:0 10px 26px rgba(7,39,28,.38), 0 3px 8px rgba(7,39,28,.25);
+    animation:fabBounce 2.6s ease-in-out infinite;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .chat-fab::after{
+    content:"";position:absolute;inset:-7px;border-radius:50%;
+    border:2px solid rgba(23,138,82,.55);
+    animation:fabRing 2.6s ease-out infinite;
+    pointer-events:none;
+  }
+  @keyframes fabBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes fabRing{0%{transform:scale(.88);opacity:.9}70%{transform:scale(1.18);opacity:0}100%{transform:scale(1.18);opacity:0}}
+  .chat-fab:active{transform:scale(.94)}
+  .chat-fab .fab-n{font-size:29px;font-weight:700;line-height:1;margin-top:-4px}
+  .chat-fab .fab-chat-icon{
+    position:absolute;right:-3px;bottom:-3px;
+    width:27px;height:27px;border-radius:50%;
+    background:var(--gold);color:#231a02;
+    display:flex;align-items:center;justify-content:center;
+    border:2px solid #fff;
+  }
+  .chat-fab .fab-chat-icon svg{width:14px;height:14px}
+  .chat-fab .fab-close-icon{display:none;align-items:center;justify-content:center}
+  .chat-fab .fab-close-icon svg{width:28px;height:28px}
+  .chat-fab.is-open{animation:none}
+  .chat-fab.is-open .fab-n,.chat-fab.is-open .fab-chat-icon,.chat-fab.is-open .fab-badge{display:none}
+  .chat-fab.is-open .fab-close-icon{display:flex}
+  .chat-fab .fab-badge{
+    position:absolute;top:-4px;left:-4px;
+    min-width:24px;height:24px;padding:0 5px;border-radius:999px;
+    background:#d92d20;color:#fff;border:2px solid #fff;
+    font-size:13px;font-weight:700;line-height:20px;text-align:center;
+  }
+  .fab-label{
+    position:fixed;
+    right:92px;
+    bottom:calc(38px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    z-index:1190;
+    font-size:13px;font-weight:700;color:var(--green-800);
+    background:var(--card);border:1px solid var(--border);
+    padding:4px 11px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(7,39,28,.16);
+    pointer-events:none;
+  }
+  @media (prefers-color-scheme: dark){ .fab-label{color:#a9e6c3} }
+  .fab-label.is-hidden{display:none}
+
+  .fab-tip{
+    position:fixed;
+    right:16px;
+    bottom:calc(94px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    z-index:1195;
+    max-width:min(280px, calc(100vw - 110px));
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:16px;border-bottom-right-radius:5px;
+    box-shadow:0 10px 26px rgba(7,39,28,.22);
+    padding:11px 14px;
+    font-size:15px;font-weight:600;line-height:1.5;
+    cursor:pointer;
+    animation:tipIn .45s ease .7s both, logoFloat 3s ease-in-out 1.2s infinite;
+  }
+  .fab-tip small{display:block;font-size:13px;font-weight:500;color:var(--text-soft);margin-top:1px}
+  @keyframes tipIn{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .fab-tip.is-hidden{display:none}
+
+  @media (prefers-reduced-motion: reduce){
+    .chat-fab,.chat-fab::after,.launcher-logo,.fab-tip{animation:none}
+    .chat{transition:none}
+  }
+
+  @media (max-width:480px){
+    .page{padding:10px 8px 16px;gap:10px}
+    .chat{
+      right:12px;left:12px;width:auto;
+      bottom:calc(100px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      height:calc(100dvh - 122px);
+      transform-origin:bottom center;
+    }
+    .chat-fab{right:14px}
+    .fab-tip{right:14px}
+    .fab-label{right:90px}
+    .intro p{font-size:15px}
+    .bubble-wrap{max-width:86%}
+    .bubble{font-size:15.5px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="intro">
+    <div class="ornament">বিসমিল্লাহ</div>
+    <h1>Nurujjamal <span class="ai">AI</span> চ্যাটবট</h1>
+    <p>MD Nurujjamal সম্পর্কে যেকোনো প্রশ্ন করুন — আমি সহজ বাংলায় উত্তর দেব, ইনশাআল্লাহ।</p>
+  </div>
+
+  <div class="launcher">
+    <div class="launcher-logo" aria-hidden="true">N
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+    </div>
+    <h2>Nurujjamal AI-এর সাথে কথা বলুন</h2>
+    <p>MD Nurujjamal সম্পর্কে যেকোনো প্রশ্ন করুন — তাঁর দক্ষতা, পড়াশোনা, অ্যাপ ও যোগাযোগের তথ্য সহজ বাংলায় জানতে পারবেন।</p>
+    <button class="open-chat-btn" id="openChatBtn" type="button" aria-controls="chatPanel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      চ্যাট শুরু করুন
+    </button>
+    <p class="hint">অথবা স্ক্রিনের <strong>নিচে ডানদিকে ভাসমান সবুজ লোগোতে</strong> চাপ দিন — লোগোটি সবসময় সেখানেই ভাসবে।</p>
+  </div>
+
+  <section class="chat" id="chatPanel" aria-label="Nurujjamal AI চ্যাট" aria-hidden="true">
+    <!-- Header -->
+    <div class="chat-head">
+      <div class="head-row">
+        <div class="avatar" aria-hidden="true">N</div>
+        <div class="head-text">
+          <div class="head-name">Nurujjamal AI <span class="badge">চ্যাটবট</span></div>
+          <div class="status"><span class="dot" aria-hidden="true"></span> অনলাইন আছি — এখনই উত্তর দেব</div>
+        </div>
+        <button class="restart" id="restartBtn" type="button" aria-label="চ্যাট নতুন করে শুরু করুন" title="নতুন করে শুরু">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="restart" id="closeChatBtn" type="button" aria-label="চ্যাট বন্ধ করুন" title="বন্ধ করুন">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="head-sub">আসসালামু আলাইকুম! আমি MD Nurujjamal-এর ওয়েবসাইটের সহকারী। নিচের বাটনে চাপ দিন, অথবা নিজের প্রশ্ন লিখুন।</div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <!-- Quick replies -->
+    <div class="quick">
+      <p class="quick-label">সাধারণ প্রশ্ন — বাটনে চাপ দিন:</p>
+      <div class="quick-row">
+        <button class="qbtn" type="button" data-q="তুমি কে?">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          তুমি কে?
+        </button>
+        <button class="qbtn" type="button" data-q="দক্ষতা">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          দক্ষতা
+        </button>
+        <button class="qbtn" type="button" data-q="যোগাযোগ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
+          যোগাযোগ
+        </button>
+        <button class="qbtn" type="button" data-q="ফেসবুক">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
+          ফেসবুক
+        </button>
+        <button class="qbtn" type="button" data-q="হোয়াটসঅ্যাপ">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          হোয়াটসঅ্যাপ
+        </button>
+        <button class="qbtn" type="button" data-q="অ্যাপসমূহ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          অ্যাপসমূহ
+        </button>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <form class="composer" id="chatForm" autocomplete="off">
+      <label for="chatInput" style="position:absolute;left:-9999px">আপনার প্রশ্ন লিখুন</label>
+      <input id="chatInput" type="text" placeholder="আপনার প্রশ্ন এখানে লিখুন..." maxlength="300" />
+      <button class="send" type="submit" aria-label="বার্তা পাঠান">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21.8 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87l.01 6.53z"/></svg>
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="chat-foot">
+      <div>Create By <span class="gold">MD: Nurujjamal</span></div>
+      <div class="site-links">
+        <a class="wa" href="https://wa.me/8801776640919" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+          হোয়াটসঅ্যাপে কথা বলুন
+        </a>
+        <a class="fb" href="https://facebook.com/mohammadnurujjamal8" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>
+          ফেসবুক প্রোফাইল
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <p class="page-note">এই চ্যাটবটটি MD Nurujjamal সম্পর্কে সাধারণ প্রশ্নের উত্তর দেয়। অন্য কোনো দরকারে হোয়াটসঅ্যাপে সরাসরি যোগাযোগ করুন।</p>
+</div>
+
+<!-- Floating chatbot logo -->
+<div class="fab-tip" id="fabTip" role="button" tabindex="0" aria-label="চ্যাট খুলুন">
+  আসসালামু আলাইকুম! প্রশ্ন করুন 👋
+  <small>Nurujjamal AI-কে যেকোনো প্রশ্ন করুন</small>
+</div>
+<span class="fab-label" id="fabLabel" aria-hidden="true">Nurujjamal AI</span>
+<button class="chat-fab" id="chatFab" type="button" aria-label="Nurujjamal AI চ্যাট খুলুন" aria-controls="chatPanel" aria-expanded="false" title="Nurujjamal AI চ্যাট">
+  <span class="fab-badge" aria-hidden="true">১</span>
+  <span class="fab-n" aria-hidden="true">N</span>
+  <span class="fab-chat-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+  </span>
+  <span class="fab-close-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+  </span>
+</button>
+
+<script>
+(function(){
+  "use strict";
+
+  var WA_LINK = "https://wa.me/8801776640919";
+  var FB_LINK = "https://facebook.com/mohammadnurujjamal8";
+
+  var waIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>';
+  var fbIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5z"/></svg>';
+
+  function waBtn(label){
+    return '<br><a class="chat-link-btn wa" href="' + WA_LINK + '" target="_blank" rel="noopener">' + waIcon + (label || "হোয়াটসঅ্যাপে মেসেজ করুন") + '</a>';
+  }
+  function fbBtn(label){
+    return '<br><a class="chat-link-btn fb" href="' + FB_LINK + '" target="_blank" rel="noopener">' + fbIcon + (label || "ফেসবুক প্রোফাইল দেখুন") + '</a>';
+  }
+
+  /* ---------- উত্তরসমূহ (সব তথ্য MD Nurujjamal সম্পর্কে) ---------- */
+  var ANSWERS = {
+    greeting:
+      "ওয়ালাইকুম আসসালাম! কেমন আছেন? আমি Nurujjamal AI। MD Nurujjamal সম্পর্কে কিছু জানতে চাইলে প্রশ্ন করুন — যেমন তাঁর দক্ষতা, পড়াশোনা, অ্যাপ বা যোগাযোগের উপায়।",
+
+    who:
+      "আমি Nurujjamal AI — MD Nurujjamal-এর ওয়েবসাইটের চ্যাটবট।\n\nMD Nurujjamal রংপুর জেলার পীরগাছা থানায় থাকেন। তিনি SSC ও HSC শেষ করেছেন এবং এখন Degree দ্বিতীয় বর্ষে পড়ছেন। তিনি সরকারি Computer Operator চাকরি খুঁজছেন।",
+
+    skills:
+      "MD Nurujjamal-এর দক্ষতা:\n• MS Word\n• MS Excel\n• MS PowerPoint\n• Photoshop\n• Internet Browsing\n• Internet-এর সব কাজ\n\nতিনি সরকারি Computer Office Application কোর্স সফলভাবে শেষ করেছেন।",
+
+    education:
+      "MD Nurujjamal SSC ও HSC শেষ করেছেন। এখন তিনি Degree দ্বিতীয় বর্ষে পড়ছেন।\n\nএর পাশাপাশি তিনি সরকারি Computer Office Application কোর্স শেষ করেছেন, যেখানে MS Word, MS Excel, MS PowerPoint ও ইন্টারনেটের কাজ শিখেছেন।",
+
+    job:
+      "MD Nurujjamal সরকারি Computer Operator পদে চাকরি খুঁজছেন।\n\nতাঁর কম্পিউটার দক্ষতা: MS Word, MS Excel, MS PowerPoint, Photoshop, Internet Browsing এবং Internet-এর সব কাজ। তিনি সরকারি Computer Office Application কোর্স শেষ করেছেন।",
+
+    location:
+      "MD Nurujjamal বাংলাদেশের রংপুর জেলার পীরগাছা থানায় থাকেন।",
+
+    contact:
+      "MD Nurujjamal-এর সাথে যোগাযোগের উপায়:\n• হোয়াটসঅ্যাপ: 01776640919\n• ফেসবুক: facebook.com/mohammadnurujjamal8\n\nসরাসরি কথা বলতে নিচের বাটনে চাপ দিন:" + waBtn(),
+
+    whatsapp:
+      "MD Nurujjamal-এর হোয়াটসঅ্যাপ নম্বর: 01776640919\n\nনিচের বাটনে চাপ দিলে সরাসরি হোয়াটসঅ্যাপে কথা বলতে পারবেন:" + waBtn("হোয়াটসঅ্যাপে কথা বলুন"),
+
+    facebook:
+      "MD Nurujjamal-এর ফেসবুক প্রোফাইল: facebook.com/mohammadnurujjamal8\n\nতিনি প্রতিদিন ফেসবুকে বাংলায় ইসলামিক মনোভাবের সুন্দর পোস্ট দেন। তাঁর পেজগুলোর মধ্যে আছে: Talk of Nurujjamal, Learn Creation, It's Nurujjamal, Mint Bazaar এবং Just do it।" + fbBtn(),
+
+    apps:
+      "MD Nurujjamal নিজে কয়েকটি অ্যাপ বানিয়েছেন:\n\n১. Calculator with Zakat — সাধারণ ক্যালকুলেটর ও যাকাতের হিসাব করার অ্যাপ।\n২. বাজার খরচ — বাজারের খরচের হিসাব সহজে রাখার অ্যাপ।\n৩. সার্ভে নুরুজ্জামাল — জমি মাপার (ল্যান্ড সার্ভে) অ্যাপ।\n\nসব অ্যাপ সহজ বাংলায় বানানো।",
+
+    course:
+      "MD Nurujjamal সরকারি Computer Office Application কোর্স শেষ করেছেন। এই কোর্সে তিনি MS Word, MS Excel, MS PowerPoint, Photoshop, Internet Browsing এবং Internet-এর সব কাজ শিখেছেন।",
+
+    thanks:
+      "আপনাকেও অনেক ধন্যবাদ! MD Nurujjamal সম্পর্কে আর কিছু জানতে চাইলে প্রশ্ন করুন। আল্লাহ হাফেজ।",
+
+    bye:
+      "আল্লাহ হাফেজ! ভালো থাকবেন। আবার দরকার হলে যেকোনো সময় প্রশ্ন করুন, আমি এখানেই আছি।",
+
+    fallback:
+      "দুঃখিত, এই প্রশ্নের উত্তর আমার কাছে নেই। আমি শুধু MD Nurujjamal সম্পর্কে সাধারণ প্রশ্নের উত্তর দিতে পারি — যেমন তাঁর দক্ষতা, পড়াশোনা, অ্যাপ ও যোগাযোগ।\n\nসরাসরি জানতে চাইলে তাঁকে হোয়াটসঅ্যাপে মেসেজ করুন:" + waBtn()
+  };
+
+  /* ---------- কীওয়ার্ড মিল ---------- */
+  var RULES = [
+    { keys: ["আসসালামু", "সালাম", "আসসালাম", "hello", "hi", "হ্যালো", "হাই", "হেলো"], ans: "greeting" },
+    { keys: ["হোয়াটসঅ্যাপ", "whatsapp", "হোয়াটস অ্যাপ", "wa.me"], ans: "whatsapp" },
+    { keys: ["ফেসবুক", "facebook", "ফেবু", "পেজ", "page"], ans: "facebook" },
+    { keys: ["যোগাযোগ", "ফোন", "নম্বর", "মোবাইল", "contact", "phone", "number", "কল"], ans: "contact" },
+    { keys: ["দক্ষতা", "skill", "কি পার", "কী পার", "কি কি জান", "কাজ জান", "কম্পিউটার"], ans: "skills" },
+    { keys: ["কোর্স", "course", "office application", "অফিস অ্যাপ্লিকেশন"], ans: "course" },
+    { keys: ["পড়াশোনা", "পড়ালেখা", "শিক্ষা", "ssc", "hsc", "ডিগ্রি", "degree", "এসএসসি", "এইচএসসি", "ছাত্র"], ans: "education" },
+    { keys: ["চাকরি", "জব", "job", "operator", "অপারেটর", "সরকারি চাকরি"], ans: "job" },
+    { keys: ["কোথায় থাক", "বাড়ি", "ঠিকানা", "রংপুর", "পীরগাছা", "pirgacha", "rangpur", "থাকেন", "এলাকা"], ans: "location" },
+    { keys: ["অ্যাপ", "app", "apps", "ক্যালকুলেটর", "calculator", "যাকাত", "zakat", "বাজার খরচ", "সার্ভে", "survey"], ans: "apps" },
+    { keys: ["তুমি কে", "কে তুমি", "তোমার নাম", "পরিচয়", "নুরুজ্জামাল কে", "কার ওয়েবসাইট", "সম্পর্কে", "about", "who"], ans: "who" },
+    { keys: ["ধন্যবাদ", "শুকরিয়া", "thank", "জাযাকাল্লাহ"], ans: "thanks" },
+    { keys: ["বিদায়", "আল্লাহ হাফেজ", "bye", "যাই"], ans: "bye" }
+  ];
+
+  function findAnswer(text){
+    var t = " " + String(text).toLowerCase().trim() + " ";
+    for (var i = 0; i < RULES.length; i++){
+      for (var j = 0; j < RULES[i].keys.length; j++){
+        if (t.indexOf(RULES[i].keys[j]) !== -1) return ANSWERS[RULES[i].ans];
+      }
+    }
+    return ANSWERS.fallback;
+  }
+
+  /* ---------- চ্যাট UI ---------- */
+  var messagesEl = document.getElementById("messages");
+  var form = document.getElementById("chatForm");
+  var input = document.getElementById("chatInput");
+  var busy = false;
+
+  function nowTime(){
+    try {
+      return new Date().toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" });
+    } catch(e){
+      var d = new Date();
+      return d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+  }
+
+  function scrollDown(){
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function addBubble(side, html){
+    var row = document.createElement("div");
+    row.className = "row " + side;
+    var inner = "";
+    if (side === "bot") inner += '<div class="mini-avatar" aria-hidden="true">N</div>';
+    inner += '<div class="bubble-wrap"><div class="bubble ' + side + '">' + html + '</div><div class="time">' + nowTime() + '</div></div>';
+    row.innerHTML = inner;
+    messagesEl.appendChild(row);
+    scrollDown();
+    return row;
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function botReply(userText){
+    busy = true;
+    var typingRow = document.createElement("div");
+    typingRow.className = "row bot";
+    typingRow.innerHTML = '<div class="mini-avatar" aria-hidden="true">N</div><div class="bubble-wrap"><div class="bubble bot typing"><span></span><span></span><span></span></div></div>';
+    messagesEl.appendChild(typingRow);
+    scrollDown();
+
+    var answer = findAnswer(userText);
+    var delay = 650 + Math.min(answer.length * 2, 700);
+    setTimeout(function(){
+      typingRow.remove();
+      addBubble("bot", answer.replace(/\n/g, "<br>"));
+      busy = false;
+      if (typeof chatOpen === "undefined" || chatOpen) input.focus();
+    }, delay);
+  }
+
+  function send(text){
+    var t = String(text || "").trim();
+    if (!t || busy) return;
+    addBubble("user", escapeHtml(t));
+    input.value = "";
+    botReply(t);
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    send(input.value);
+  });
+
+  var qbtns = document.querySelectorAll(".qbtn");
+  for (var i = 0; i < qbtns.length; i++){
+    qbtns[i].addEventListener("click", function(){
+      send(this.getAttribute("data-q"));
+    });
+  }
+
+  function startChat(){
+    messagesEl.innerHTML = "";
+    var chip = document.createElement("div");
+    chip.className = "day-chip";
+    chip.textContent = "আজকের আলাপ";
+    messagesEl.appendChild(chip);
+    addBubble("bot",
+      "আসসালামু আলাইকুম! আমি <strong>Nurujjamal AI</strong> — MD Nurujjamal-এর ওয়েবসাইটের চ্যাটবট।\n\n" +
+      "আমি তাঁর সম্পর্কে প্রশ্নের উত্তর দিতে পারি:\n" +
+      "• তিনি কে ও কোথায় থাকেন\n" +
+      "• তাঁর দক্ষতা ও পড়াশোনা\n" +
+      "• তাঁর বানানো অ্যাপসমূহ\n" +
+      "• ফেসবুক ও হোয়াটসঅ্যাপে যোগাযোগ\n\n" +
+      "নিচের বাটনে চাপ দিন, অথবা নিজের প্রশ্ন লিখুন।"
+    );
+  }
+
+  document.getElementById("restartBtn").addEventListener("click", function(){
+    if (busy) return;
+    startChat();
+    input.focus();
+  });
+
+  /* ---------- ভাসমান লোগো: চ্যাট খোলা / বন্ধ ---------- */
+  var chatPanel = document.getElementById("chatPanel");
+  var chatFab = document.getElementById("chatFab");
+  var fabTip = document.getElementById("fabTip");
+  var fabLabel = document.getElementById("fabLabel");
+  var openChatBtn = document.getElementById("openChatBtn");
+  var chatOpen = false;
+
+  function setChatOpen(open){
+    chatOpen = open;
+    chatPanel.classList.toggle("is-open", open);
+    chatPanel.setAttribute("aria-hidden", open ? "false" : "true");
+    chatFab.classList.toggle("is-open", open);
+    chatFab.setAttribute("aria-expanded", open ? "true" : "false");
+    chatFab.setAttribute("aria-label", open ? "Nurujjamal AI চ্যাট বন্ধ করুন" : "Nurujjamal AI চ্যাট খুলুন");
+    openChatBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    fabTip.classList.toggle("is-hidden", open);
+    fabLabel.classList.toggle("is-hidden", open);
+    if (open){
+      setTimeout(function(){ input.focus(); scrollDown(); }, 280);
+    }
+  }
+
+  chatFab.addEventListener("click", function(){
+    setChatOpen(!chatOpen);
+    if (!chatOpen) chatFab.focus();
+  });
+  document.getElementById("closeChatBtn").addEventListener("click", function(){
+    setChatOpen(false);
+    chatFab.focus();
+  });
+  openChatBtn.addEventListener("click", function(){
+    setChatOpen(true);
+  });
+  fabTip.addEventListener("click", function(){
+    setChatOpen(true);
+  });
+  fabTip.addEventListener("keydown", function(e){
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); setChatOpen(true); }
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && chatOpen){ setChatOpen(false); chatFab.focus(); }
+  });
+
+  startChat();
+})();
+</script>
+</body>
+</html>
